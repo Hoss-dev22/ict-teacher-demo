@@ -1,0 +1,17 @@
+{
+  "name": "ICT Teacher – Grade & Performance Manager",
+  "short_name": "ICT Teacher",
+  "description": "Manage ICT classes, students, assessments, grades and academic performance.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#3b82f6",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "48x48",
+      "type": "image/svg+xml"
+    }
+  ]
+}

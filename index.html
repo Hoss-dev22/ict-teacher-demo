@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>ICT Teacher – Grade & Performance Manager</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./favicon.svg" />
+  <!-- Chart.js is vendored locally: no third-party runtime request. -->
+  <script src="./vendor/chart.umd.min.js"></script>
+  <!-- Styles -->
+  <link rel="stylesheet" href="./css/variables.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/pages.css" />
+  <link rel="stylesheet" href="./css/loading.css" />
+  <link rel="stylesheet" href="./css/premium.css" />
+</head>
+<body>
+  <!-- Local icon sprite: no icon font, no network request, CSP-safe. -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-school" viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v9h14v-9"/><path d="M9 19v-5h6v5"/><path d="M3 19h18"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.4-3 2.6-4.7 5.5-4.7s5.1 1.7 5.5 4.7"/><path d="M16 5.4a3 3 0 0 1 0 5.8"/><path d="M17.5 14.8c2 .5 3.2 1.9 3.5 4.2"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-5 3 3 5-7"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h7M10 17h5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1-2.1 2.1-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21h-3v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1-2.1-2.1.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3v-3h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1L6.3 5l.1.1a1.6 1.6 0 0 0 1.8.3 1.6 1.6 0 0 0 1-1.5V3h3v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1 2.1 2.1-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1H21v3h-.1a1.6 1.6 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 16l4-4-4-4"/><path d="M19 12H9"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.3 4.3 2.8 17.1A2 2 0 0 0 4.5 20h15a2 2 0 0 0 1.7-2.9L13.7 4.3a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 16.5h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m18.5 16 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/><path d="M8 8h8M8 12h6"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="m4 17 6-6 4 4 6-7"/><path d="M15 8h5v5"/></symbol>
+    <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="m4 7 6 6 4-4 6 7"/><path d="M15 16h5v-5"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M19.3 12a7.5 7.5 0 1 0-1.8 5.4"/><path d="M20 12a8 8 0 0 0-13.7-5.6L4 9"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 20 4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11z"/><path d="m14.5 6.5 3 3"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/><path d="M12 14v4M8 21h8M9 18h6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></symbol>
+  </svg>
+
+  <div id="app" class="signed-out">
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-grid"></use></svg></span>
+        <span class="brand-name">ICT <strong>Teacher</strong></span>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <ul class="nav">
+        <li><a href="#dashboard" class="nav-link"><span class="nav-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-grid"></use></svg></span><span>Dashboard</span></a></li>
+        <li><a href="#classes" class="nav-link"><span class="nav-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-school"></use></svg></span><span>Classes</span></a></li>
+        <li><a href="#students" class="nav-link"><span class="nav-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-users"></use></svg></span><span>Students</span></a></li>
+        <li><a href="#add-assessment" class="nav-link"><span class="nav-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-clipboard"></use></svg></span><span>Add Assessment</span></a></li>
+        <li><a href="#performance" class="nav-link"><span class="nav-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chart"></use></svg></span><span>Performance</span></a></li>
+        <li><a href="#reports" class="nav-link"><span class="nav-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"></use></svg></span><span>Reports</span></a></li>
+        <li><a href="#settings" class="nav-link"><span class="nav-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-settings"></use></svg></span><span>Settings</span></a></li>
+      </ul>
+      <div class="nav-footer">
+        <div class="nav-footer-label">Account</div>
+        <button type="button" class="nav-link nav-button" id="sidebar-logout"><span class="nav-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logout"></use></svg></span><span>Sign out</span></button>
+      </div>
+    </nav>
+    <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="Close navigation"></button>
+
+    <!-- Main content -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation" aria-expanded="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-menu"></use></svg></button>
+          <div class="page-title" id="page-title">Dashboard</div>
+        </div>
+        <div class="topbar-right">
+          <div class="user-chip">
+            <div class="avatar" id="user-initials">T</div>
+            <div id="user-name">Teacher</div>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btn-logout"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logout"></use></svg> Sign out</button>
+        </div>
+      </header>
+      <div class="content">
+        <!-- ========== LOGIN ========== -->
+        <section id="page-login" class="page">
+          <div class="login-card">
+            <div class="login-brand"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield"></use></svg></div>
+            <h2>Welcome back</h2>
+            <p class="login-subtitle">Sign in to manage classes, grades and performance.</p>
+            <div id="login-alert"></div>
+            <div class="form-group">
+              <label class="form-label" for="login-username">Username</label>
+              <input type="text" id="login-username" class="form-control" placeholder="e.g. teacher" autocomplete="username" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="login-password">Password</label>
+              <input type="password" id="login-password" class="form-control" placeholder="••••••••" autocomplete="current-password" />
+            </div>
+            <button class="btn btn-primary full-width" id="btn-login"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg> Sign in</button>
+            <p class="login-footer">First time? Complete the setup wizard instead.</p>
+          </div>
+        </section>
+
+        <!-- ========== SETUP WIZARD ========== -->
+        <section id="page-setup" class="page">
+          <div class="section-header">
+            <div>
+              <span class="eyebrow">First launch</span>
+              <h2>Setup Wizard</h2>
+              <p class="section-subtitle">A few details and your academic workspace is ready.</p>
+            </div>
+          </div>
+          <div id="setup-alert"></div>
+          <div class="setup-wizard">
+            <div class="setup-progress">
+              <div class="step-dot done" id="dot-1">1</div>
+              <div class="step-dot" id="dot-2">2</div>
+              <div class="step-dot" id="dot-3">3</div>
+              <div class="step-dot" id="dot-4">4</div>
+              <div class="step-dot" id="dot-5">5</div>
+              <span class="step-label">Step <span id="progress-current">1</span> of <span id="progress-total">5</span></span>
+            </div>
+
+            <!-- Step 1: School & Teacher -->
+            <div id="step-1" class="setup-step card">
+              <div class="card-title">School &amp; Teacher Information</div>
+              <div class="form-group">
+                <label class="form-label" for="setup-subject">Subject name</label>
+                <input type="text" id="setup-subject" class="form-control" value="ICT" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="setup-school">School name</label>
+                <input type="text" id="setup-school" class="form-control" placeholder="e.g. Sunshine International School" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="setup-teacher">Teacher name</label>
+                <input type="text" id="setup-teacher" class="form-control" placeholder="e.g. Ms. Johnson" />
+              </div>
+            </div>
+
+            <!-- Step 2: Classes & Students -->
+            <div id="step-2" class="setup-step card">
+              <div class="card-title">Classes &amp; Students</div>
+              <div class="toolbar compact-toolbar">
+                <input type="text" id="new-class-name" class="form-control" placeholder="New class name…" aria-label="New class name" />
+                <input type="number" id="new-class-passing" class="form-control compact-control" min="0" max="100" value="50" aria-label="Default passing mark for this class" title="Default passing mark (%)" />
+                <button class="btn btn-primary" id="btn-add-class"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg> Add Class</button>
+              </div>
+              <div id="setup-classes-list"></div>
+            </div>
+
+            <!-- Step 3: Academic Settings -->
+            <div id="step-3" class="setup-step card">
+              <div class="card-title">Academic Settings</div>
+              <div class="form-group">
+                <label class="form-label" for="setup-year">Academic year</label>
+                <input type="text" id="setup-year" class="form-control" value="2026-2027" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="setup-passing">Default passing mark (%)</label>
+                <input type="number" id="setup-passing" class="form-control" min="0" max="100" value="50" />
+                <p class="form-hint">Used as the default pass threshold for assessments.</p>
+              </div>
+            </div>
+
+            <!-- Step 4: Account -->
+            <div id="step-4" class="setup-step card">
+              <div class="card-title">Teacher Account</div>
+              <div class="form-group">
+                <label class="form-label" for="setup-username">Username</label>
+                <input type="text" id="setup-username" class="form-control" placeholder="e.g. mjohnson" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="setup-password">Password</label>
+                <input type="password" id="setup-password" class="form-control" placeholder="••••••••" />
+                <p class="form-hint">Minimum 6 characters.</p>
+              </div>
+            </div>
+
+            <!-- Step 5: Review & Finish -->
+            <div id="step-5" class="setup-step card">
+              <div class="card-title">Review &amp; Finish</div>
+              <div class="form-group">
+                <p class="form-label">Summary</p>
+                <div id="setup-summary" class="review-panel"></div>
+              </div>
+            </div>
+
+            <div class="setup-actions">
+              <button class="btn btn-ghost" id="btn-prev"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg> Previous</button>
+              <button class="btn btn-primary" id="btn-next">Next <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== DASHBOARD ========== -->
+        <section id="page-dashboard" class="page">
+          <div class="dashboard-header">
+            <div>
+              <span class="eyebrow">Academic overview</span>
+              <h1 id="dash-school">School</h1>
+              <p>Teacher: <span id="dash-teacher">–</span> • Subject: <span id="dash-subject">–</span> • Year: <span id="dash-year">–</span></p>
+            </div>
+            <div class="dashboard-actions">
+              <button class="btn btn-outline" data-nav="#performance"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chart"></use></svg> View performance</button>
+              <button class="btn btn-primary" data-nav="#add-assessment"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg> New assessment</button>
+            </div>
+          </div>
+
+          <div id="dashboard-alert"></div>
+
+          <div class="stat-strip">
+            <div class="stat-card stat-card--blue">
+              <span class="stat-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-users"></use></svg></span>
+              <div class="card-title">Total Students</div>
+              <div class="stat-value" id="stat-students" aria-live="polite"><span class="skeleton skeleton-stat" aria-hidden="true"></span></div>
+              <span class="stat-label">Active enrolment</span>
+            </div>
+            <div class="stat-card stat-card--purple">
+              <span class="stat-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-school"></use></svg></span>
+              <div class="card-title">Total Classes</div>
+              <div class="stat-value" id="stat-classes" aria-live="polite"><span class="skeleton skeleton-stat" aria-hidden="true"></span></div>
+              <span class="stat-label">Active classes</span>
+            </div>
+            <div class="stat-card stat-card--green">
+              <span class="stat-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-target"></use></svg></span>
+              <div class="card-title">Assessment Pass Rate</div>
+              <div class="stat-value" id="stat-passrate" aria-live="polite"><span class="skeleton skeleton-stat" aria-hidden="true"></span></div>
+              <span class="stat-label" id="stat-passrate-note">Published assessment results only</span>
+            </div>
+            <div class="stat-card stat-card--orange">
+              <span class="stat-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warning"></use></svg></span>
+              <div class="card-title">Students At Risk</div>
+              <div class="stat-value" id="stat-at-risk" aria-live="polite"><span class="skeleton skeleton-stat" aria-hidden="true"></span></div>
+              <span class="stat-label" id="stat-at-risk-note">Academic concerns</span>
+            </div>
+          </div>
+
+          <div class="dashboard-split">
+            <div class="card">
+              <div class="panel-head">
+                <div>
+                  <h3>Class Performance</h3>
+                  <span class="panel-sub">Class average and overall class pass rate</span>
+                </div>
+                <button class="action-link" data-nav="#classes">Manage classes <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></button>
+              </div>
+              <div id="class-performance"></div>
+            </div>
+            <div class="card">
+              <div class="panel-head">
+                <div>
+                  <h3>Performance Overview</h3>
+                  <span class="panel-sub">Average score by class</span>
+                </div>
+              </div>
+              <div class="chart-box"><div id="chart-skeleton"></div><canvas id="chart-overview"></canvas></div>
+              <p class="form-hint chart-hint" id="chart-empty"></p>
+            </div>
+          </div>
+
+          <div class="dashboard-split">
+            <div class="card">
+              <div class="panel-head">
+                <div>
+                  <h3>Recent Assessments</h3>
+                  <span class="panel-sub">Latest published results</span>
+                </div>
+                <button class="action-link" data-nav="#reports">All reports <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></button>
+              </div>
+              <div id="recent-assessments" class="recent-list"></div>
+            </div>
+            <div class="card">
+              <div class="panel-head">
+                <div>
+                  <h3>Students Needing Attention</h3>
+                  <span class="panel-sub">Academic risk and missing results</span>
+                </div>
+                <span class="badge badge-danger" id="at-risk-count">0</span>
+              </div>
+              <div id="at-risk-list" class="attention-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="panel-head"><h3>Quick Actions</h3></div>
+            <div class="quick-actions">
+              <button class="action-btn" data-nav="#add-assessment"><span class="action-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-clipboard"></use></svg></span> Add Assessment <small>Record a new set of results</small></button>
+              <button class="action-btn" data-nav="#classes"><span class="action-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-school"></use></svg></span> Manage Classes <small>roster and pass marks</small></button>
+              <button class="action-btn" data-nav="#students"><span class="action-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-users"></use></svg></span> Student Profiles <small>history and support notes</small></button>
+              <button class="action-btn" data-nav="#performance"><span class="action-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-trend-up"></use></svg></span> Performance <small>rankings and risk signals</small></button>
+              <button class="action-btn" data-nav="#reports"><span class="action-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"></use></svg></span> Reports &amp; Export <small>XLSX and PDF summaries</small></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== CLASSES ========== -->
+        <section id="page-classes" class="page">
+          <div class="section-header">
+            <div>
+              <span class="eyebrow">Roster</span>
+              <h2>Classes</h2>
+              <p class="section-subtitle">Every class, its own passing mark and academic standing</p>
+            </div>
+            <button class="btn btn-primary" data-modal-open="add-class-modal"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg> Add Class</button>
+          </div>
+
+          <div id="classes-alert"></div>
+
+          <div class="toolbar">
+            <input type="text" id="classes-search" class="input-search" placeholder="Search classes…" aria-label="Search classes" />
+            <label class="checkbox-label" for="show-archived">
+              <input type="checkbox" id="show-archived" /> Show archived classes
+            </label>
+            <span class="toolbar-spacer"></span>
+            <span class="panel-sub" id="classes-count"></span>
+          </div>
+
+          <div id="classes-list" class="class-grid"></div>
+          <div id="class-detail" class="detail-panel"></div>
+
+          <!-- Add Class Modal -->
+          <div class="modal-overlay" id="add-class-modal" role="dialog" aria-modal="true" aria-labelledby="add-class-title" aria-hidden="true">
+            <div class="modal">
+              <div class="modal-header">
+                <div class="modal-title" id="add-class-title">Add New Class</div>
+                <button type="button" class="icon-btn modal-close" data-modal-close="add-class-modal" aria-label="Close Add New Class dialog" title="Close dialog"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>
+              </div>
+              <div class="modal-body">
+                <form id="add-class-form">
+                  <div class="form-group">
+                    <label class="form-label" for="new-class-name-input">Class name</label>
+                    <input type="text" id="new-class-name-input" class="form-control" placeholder="e.g. Grade 7A" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="new-class-passing-input">Default passing mark (%)</label>
+                    <input type="number" id="new-class-passing-input" class="form-control" min="0" max="100" value="50" />
+                    <p class="form-hint">Each class has its own mark. Existing assessments keep theirs when you change this.</p>
+                  </div>
+                </form>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-modal-close="add-class-modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" form="add-class-form">Create Class</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edit Class Modal -->
+          <div class="modal-overlay" id="edit-class-modal" role="dialog" aria-modal="true" aria-labelledby="edit-class-title" aria-hidden="true">
+            <div class="modal">
+              <div class="modal-header">
+                <div class="modal-title" id="edit-class-title">Edit Class</div>
+                <button type="button" class="icon-btn modal-close" data-modal-close="edit-class-modal" aria-label="Close Edit Class dialog" title="Close dialog"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>
+              </div>
+              <div class="modal-body">
+                <form id="edit-class-form">
+                  <input type="hidden" id="edit-class-id" />
+                  <div class="form-group">
+                    <label class="form-label" for="edit-class-name">Class name</label>
+                    <input type="text" id="edit-class-name" class="form-control" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="edit-class-passing">Default passing mark (%)</label>
+                    <input type="number" id="edit-class-passing" class="form-control" min="0" max="100" />
+                    <p class="form-hint">Applies as the default for new assessments only; published results are unchanged.</p>
+                  </div>
+                </form>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-modal-close="edit-class-modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" form="edit-class-form">Save Changes</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== STUDENTS ========== -->
+        <section id="page-students" class="page">
+          <div class="section-header">
+            <div>
+              <span class="eyebrow">People</span>
+              <h2>Students</h2>
+              <p class="section-subtitle">Enrolment, rankings and full academic profiles</p>
+            </div>
+            <button class="btn btn-primary" data-modal-open="add-student-modal"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg> Add Student</button>
+          </div>
+
+          <div id="students-alert"></div>
+          <div id="students-summary" class="detail-grid section-block"></div>
+
+          <!-- Excel import -->
+          <div class="card section-block">
+            <div class="card-title">Import students from Excel</div>
+            <p class="form-hint under-title">
+              The first column must contain student names; the second column may contain student IDs.
+            </p>
+            <form id="import-students-form" class="import-form">
+              <div class="form-group flexible">
+                <label class="form-label" for="import-class">Target class</label>
+                <select id="import-class" class="form-control"></select>
+              </div>
+              <div class="form-group flexible">
+                <label class="form-label" for="import-file">Excel file (.xlsx)</label>
+                <input type="file" id="import-file" class="form-control" accept=".xlsx" />
+              </div>
+              <button class="btn btn-outline" type="submit"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"></use></svg> Import</button>
+            </form>
+            <pre id="import-errors" class="import-errors"></pre>
+          </div>
+
+          <div class="toolbar toolbar-wrap">
+            <input type="text" id="students-search" class="input-search" placeholder="Search students…" aria-label="Search students" />
+            <select id="class-filter" class="form-control compact-select" aria-label="Filter by class"></select>
+            <label class="checkbox-label push-right" for="show-archived-students">
+              <input type="checkbox" id="show-archived-students" /> Show archived
+            </label>
+          </div>
+
+          <div class="table-wrap" id="students-list"></div>
+
+          <!-- Add Student Modal -->
+          <div class="modal-overlay" id="add-student-modal" role="dialog" aria-modal="true" aria-labelledby="add-student-title" aria-hidden="true">
+            <div class="modal wide-modal">
+              <div class="modal-header">
+                <div class="modal-title" id="add-student-title">Add Student</div>
+                <button type="button" class="icon-btn modal-close" data-modal-close="add-student-modal" aria-label="Close Add Student dialog" title="Close dialog"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>
+              </div>
+              <div class="modal-body">
+                <div class="modal-split">
+                  <div>
+                    <form id="add-student-form">
+                      <div class="form-group">
+                        <label class="form-label" for="new-student-name">Student name</label>
+                        <input type="text" id="new-student-name" class="form-control" placeholder="e.g. Alice Smith" />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="new-student-id">Student ID (optional)</label>
+                        <input type="text" id="new-student-id" class="form-control" placeholder="e.g. S001" />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="new-student-class">Class</label>
+                        <select id="new-student-class" class="form-control"></select>
+                      </div>
+                      <button type="submit" class="btn btn-primary full-width" form="add-student-form">Add Student</button>
+                    </form>
+                  </div>
+                  <div class="modal-split-pane">
+                    <form id="add-multi-student-form">
+                      <div class="form-group">
+                        <label class="form-label" for="multi-student-names">Add multiple (one name per line)</label>
+                        <textarea id="multi-student-names" class="form-control" rows="4" placeholder="Alice Smith&#10;Bob Jones&#10;Cara Lee"></textarea>
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="multi-student-class">Class</label>
+                        <select id="multi-student-class" class="form-control"></select>
+                      </div>
+                      <button type="submit" class="btn btn-primary full-width" form="add-multi-student-form">Add All</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-modal-close="add-student-modal">Close</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edit Student Modal -->
+          <div class="modal-overlay" id="edit-student-modal" role="dialog" aria-modal="true" aria-labelledby="edit-student-title" aria-hidden="true">
+            <div class="modal">
+              <div class="modal-header">
+                <div class="modal-title" id="edit-student-title">Edit Student</div>
+                <button type="button" class="icon-btn modal-close" data-modal-close="edit-student-modal" aria-label="Close Edit Student dialog" title="Close dialog"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>
+              </div>
+              <div class="modal-body">
+                <form id="edit-student-form">
+                  <input type="hidden" id="edit-student-id" />
+                  <div class="form-group">
+                    <label class="form-label" for="edit-student-name">Student name</label>
+                    <input type="text" id="edit-student-name" class="form-control" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="edit-student-code">Student ID (optional)</label>
+                    <input type="text" id="edit-student-code" class="form-control" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="edit-student-class">Class</label>
+                    <select id="edit-student-class" class="form-control"></select>
+                  </div>
+                  <p class="form-hint">Moving a student keeps all historical results tied to the class they were enrolled in at the time.</p>
+                </form>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-modal-close="edit-student-modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" form="edit-student-form">Save Changes</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Move Student Modal -->
+          <div class="modal-overlay" id="move-student-modal" role="dialog" aria-modal="true" aria-labelledby="move-student-title" aria-hidden="true">
+            <div class="modal">
+              <div class="modal-header">
+                <div class="modal-title" id="move-student-title">Move Student to Another Class</div>
+                <button type="button" class="icon-btn modal-close" data-modal-close="move-student-modal" aria-label="Close Move Student dialog" title="Close dialog"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>
+              </div>
+              <div class="modal-body">
+                <form id="move-student-form">
+                  <div class="form-group">
+                    <label class="form-label" for="move-target-class">Target class</label>
+                    <select id="move-target-class" class="form-control"></select>
+                  </div>
+                </form>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-modal-close="move-student-modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirm-move-btn">Move</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== STUDENT PROFILE ========== -->
+        <section id="page-student-profile" class="page">
+          <button class="nav-crumb" data-nav="#students"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg> Back to students</button>
+          <div id="student-profile-content"></div>
+        </section>
+
+        <!-- ========== ASSESSMENT ========== -->
+        <section id="page-assessment" class="page">
+          <div class="section-header">
+            <div>
+              <span class="eyebrow">Gradebook</span>
+              <h2>Add Assessment</h2>
+              <p class="section-subtitle">Create assessments and enter grades for your students</p>
+            </div>
+          </div>
+
+          <div id="assessment-alert"></div>
+
+          <!-- Class selection -->
+          <div class="card section-block">
+            <label class="form-label" for="assessment-class-select">Select Class</label>
+            <select id="assessment-class-select" class="form-control"></select>
+            <p class="form-hint under-title">Choose a class to load its roster and default passing mark.</p>
+          </div>
+
+          <!-- Assessment form (shown after class selected) -->
+          <div id="assessment-form-section" style="display:none;">
+            <div class="card section-block">
+              <div class="card-title">Assessment Details</div>
+              <form id="assessment-form" class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="assessment-name">Assessment name</label>
+                  <input type="text" id="assessment-name" class="form-control" placeholder="e.g. Quiz 1" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="assessment-type">Assessment type</label>
+                  <select id="assessment-type" class="form-control">
+                    <option>Quiz</option>
+                    <option>Test</option>
+                    <option>Midterm</option>
+                    <option>Final Exam</option>
+                    <option>Practical</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="assessment-date">Date</label>
+                  <input type="date" id="assessment-date" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="assessment-max-mark">Maximum mark</label>
+                  <input type="number" id="assessment-max-mark" class="form-control" value="100" min="1" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="assessment-passing-mark">Passing mark (%)</label>
+                  <input type="number" id="assessment-passing-mark" class="form-control" value="50" min="0" max="100" />
+                  <p class="form-hint">Auto-filled from the class default — edit to override for this assessment.</p>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="assessment-weight">Weight</label>
+                  <input type="number" id="assessment-weight" class="form-control" value="1" min="0.01" step="0.1" />
+                  <p class="form-hint">Relative importance in overall average.</p>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="section-header compact-head">
+                <div>
+                  <h3>Student Results</h3>
+                  <p class="section-subtitle">Enter scores and mark attendance. Absent students are excluded from averages.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th class="col-score">Score</th>
+                      <th class="col-attendance">Attendance</th>
+                      <th class="col-percentage">Percentage</th>
+                    </tr>
+                  </thead>
+                  <tbody id="students-table-body"></tbody>
+                </table>
+              </div>
+              <p class="form-hint chart-hint">Tip: Press <strong>Enter</strong> to move to the next score field.</p>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-outline" id="save-draft-btn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-note"></use></svg> Save Draft</button>
+              <button class="btn btn-primary" id="submit-final-btn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Finalise Assessment</button>
+            </div>
+          </div>
+
+          <!-- Existing assessments -->
+          <div id="existing-assessments-section" class="detail-panel">
+            <div class="section-header">
+              <h3>Existing Assessments</h3>
+            </div>
+            <div id="existing-assessments-list"></div>
+          </div>
+
+          <!-- Edit assessment section -->
+          <div id="edit-assessment-section" class="detail-panel" style="display:none;">
+            <div class="card">
+              <div class="section-header">
+                <div>
+                  <span class="eyebrow">Corrections</span>
+                  <h3>Edit Assessment</h3>
+                </div>
+                <button class="btn btn-ghost" data-action="assessment-back"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg> Back</button>
+              </div>
+              <input type="hidden" id="edit-assessment-id" />
+              <div class="form-group section-block">
+                <label class="form-label" for="edit-class-select">Class</label>
+                <select id="edit-class-select" class="form-control" disabled></select>
+                <p class="form-hint under-title">The class is locked because results belong to its original class. Move students on the Students page.</p>
+              </div>
+              <form id="edit-assessment-form" class="form-grid section-block">
+                <div class="form-group">
+                  <label class="form-label" for="edit-assessment-name">Assessment name</label>
+                  <input type="text" id="edit-assessment-name" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="edit-assessment-type">Type</label>
+                  <select id="edit-assessment-type" class="form-control">
+                    <option>Quiz</option>
+                    <option>Test</option>
+                    <option>Midterm</option>
+                    <option>Final Exam</option>
+                    <option>Practical</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="edit-assessment-date">Date</label>
+                  <input type="date" id="edit-assessment-date" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="edit-assessment-max-mark">Max mark</label>
+                  <input type="number" id="edit-assessment-max-mark" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="edit-assessment-passing-mark">Passing mark (%)</label>
+                  <input type="number" id="edit-assessment-passing-mark" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="edit-assessment-weight">Weight</label>
+                  <input type="number" id="edit-assessment-weight" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="checkbox-label" for="edit-is-published">
+                    <input type="checkbox" id="edit-is-published" /> Published
+                  </label>
+                </div>
+              </form>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th class="col-score">Score</th>
+                      <th class="col-attendance">Attendance</th>
+                      <th class="col-percentage">Percentage</th>
+                    </tr>
+                  </thead>
+                  <tbody id="edit-students-table-body"></tbody>
+                </table>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-outline" data-action="assessment-back"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg> Cancel</button>
+                <button class="btn btn-primary" id="save-edit-btn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Save Changes</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== PERFORMANCE ========== -->
+        <section id="page-performance" class="page">
+          <div class="section-header">
+            <div>
+              <span class="eyebrow">Insights</span>
+              <h2>Performance &amp; Rankings</h2>
+              <p class="section-subtitle">Weighted averages, risk signals and score trends</p>
+            </div>
+            <button class="btn btn-outline" data-nav="#reports"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"></use></svg> Open reports</button>
+          </div>
+          <div id="performance-alert"></div>
+          <div class="filter-bar card">
+            <div class="form-group">
+              <label class="form-label" for="performance-class">Class</label>
+              <select id="performance-class" class="form-control"><option value="">All classes</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="performance-risk">Risk filter</label>
+              <select id="performance-risk" class="form-control">
+                <option value="all">All students</option>
+                <option value="academic">Academic concerns</option>
+                <option value="missing">Missing results</option>
+                <option value="none">No concerns</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="performance-search">Search student</label>
+              <input type="search" id="performance-search" class="form-control" placeholder="Name…" />
+            </div>
+          </div>
+          <div id="performance-summary" class="detail-grid section-block"></div>
+          <div class="split">
+            <div class="card">
+              <div class="panel-head">
+                <div>
+                  <h3>Overall Academic Ranking</h3>
+                  <span class="panel-sub">Weighted average across published assessments</span>
+                </div>
+              </div>
+              <div class="table-wrap" id="performance-ranking"></div>
+            </div>
+            <div>
+              <div class="card section-block">
+                <div class="panel-head"><h3>Students Needing Attention</h3></div>
+                <div id="performance-risk-list" class="attention-list"></div>
+              </div>
+              <div class="card">
+                <div class="panel-head"><h3>Score Bands</h3></div>
+                <div id="performance-bands"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card detail-panel">
+            <div class="panel-head">
+              <div>
+                <h3>Class Performance Trend</h3>
+                <span class="panel-sub">Published assessment averages by date</span>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="chart-performance"></canvas></div>
+          </div>
+        </section>
+
+        <!-- ========== REPORTS / HISTORY ========== -->
+        <section id="page-reports" class="page">
+          <div class="section-header">
+            <div>
+              <span class="eyebrow">History</span>
+              <h2>Reports &amp; History</h2>
+              <p class="section-subtitle">Class, student, assessment and year summaries — including archived records</p>
+            </div>
+            <div class="export-buttons">
+              <button class="btn btn-outline" data-report-export="xlsx"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"></use></svg> Excel</button>
+              <button class="btn btn-outline" data-report-export="pdf"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"></use></svg> PDF</button>
+            </div>
+          </div>
+          <div id="reports-alert"></div>
+          <div class="card section-block">
+            <div class="report-toolbar">
+              <div class="form-group">
+                <label class="form-label" for="report-scope">Report type</label>
+                <select id="report-scope" class="form-control">
+                  <option value="summary">Overall summary</option>
+                  <option value="class">Class summary</option>
+                  <option value="student">Student summary</option>
+                  <option value="assessment">Assessment summary</option>
+                  <option value="year">Academic year summary</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="report-item">Item</label>
+                <select id="report-item" class="form-control"><option value="">All / overall</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="report-period">Period</label>
+                <select id="report-period" class="form-control"><option value="">All available records</option></select>
+              </div>
+            </div>
+            <p class="form-hint" id="report-note">Exports include only published results. Absences and missing results are never treated as zero.</p>
+          </div>
+          <div id="reports-content"></div>
+        </section>
+
+        <!-- ========== SETTINGS ========== -->
+        <section id="page-settings" class="page">
+          <div class="section-header">
+            <div>
+              <span class="eyebrow">Preferences</span>
+              <h2>Settings</h2>
+              <p class="section-subtitle">School details, passing marks and score colours</p>
+            </div>
+          </div>
+          <div id="settings-alert"></div>
+          <div id="settings-loading"></div>
+          <div class="settings-layout">
+            <div>
+              <form id="s-form" class="card">
+                <div class="panel-head"><h3>School &amp; Teacher</h3></div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="s-subject">Subject name</label>
+                    <input type="text" id="s-subject" class="form-control" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="s-school">School name</label>
+                    <input type="text" id="s-school" class="form-control" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="s-teacher">Teacher name</label>
+                    <input type="text" id="s-teacher" class="form-control" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="s-year">Academic year</label>
+                    <input type="text" id="s-year" class="form-control" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="s-passing">Default passing mark (%) for new classes</label>
+                    <input type="number" id="s-passing" class="form-control" min="0" max="100" />
+                    <p class="form-hint">Existing classes keep their own marks. Editing this does not rewrite published assessments.</p>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="s-setup-complete">Setup complete</label>
+                    <input type="text" id="s-setup-complete" class="form-control" readonly />
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button class="btn btn-success" type="submit"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Save School Details</button>
+                </div>
+              </form>
+
+              <div class="card detail-panel">
+                <div class="panel-head"><h3>Pass-rate definitions</h3></div>
+                <div class="callout" id="pass-rate-definitions">
+                  <strong>Assessment Pass Rate</strong> = published results at or above that assessment's own passing mark ÷ students marked present. Absences and missing results are excluded.<br />
+                  <strong>Overall Class Pass Rate</strong> = students whose weighted average meets their class's current passing mark ÷ students with at least one published result. It is N/A when no valid results exist.
+                </div>
+              </div>
+            </div>
+
+            <form id="score-settings-form" class="card">
+              <div class="panel-head">
+                <div>
+                  <h3>Score colours &amp; bands</h3>
+                  <span class="panel-sub">Minimum percentage for each label; colours update everywhere</span>
+                </div>
+              </div>
+              <div id="score-settings-rows">
+                <div class="score-row"><span class="score-swatch score-excellent"></span><label for="score-excellent">Excellent</label><input type="number" id="score-excellent" class="form-control" min="0" max="100" /></div>
+                <div class="score-row"><span class="score-swatch score-very-good"></span><label for="score-very-good">Very Good</label><input type="number" id="score-very-good" class="form-control" min="0" max="100" /></div>
+                <div class="score-row"><span class="score-swatch score-good"></span><label for="score-good">Good</label><input type="number" id="score-good" class="form-control" min="0" max="100" /></div>
+                <div class="score-row"><span class="score-swatch score-average"></span><label for="score-average">Average</label><input type="number" id="score-average" class="form-control" min="0" max="100" /></div>
+                <div class="score-row"><span class="score-swatch score-below-average"></span><label for="score-below-average">Below Average</label><input type="number" id="score-below-average" class="form-control" min="0" max="100" /></div>
+                <div class="score-row"><span class="score-swatch score-poor"></span><label for="score-poor">Poor</label><input type="number" id="score-poor" class="form-control" min="0" max="100" /></div>
+                <div class="score-row"><span class="score-swatch score-very-poor"></span><span class="form-label">Very Poor</span><span class="panel-sub">below Poor</span></div>
+              </div>
+              <p class="form-hint chart-hint">Thresholds must decrease from Excellent to Poor. Colours: dark green, green, light green, yellow, orange, red, light grey.</p>
+              <div class="modal-footer">
+                <button class="btn btn-primary" type="submit"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Save Score Bands</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Final submission confirmation -->
+  <div class="modal-overlay" id="submit-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="submit-confirm-title" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="submit-confirm-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield"></use></svg> Confirm assessment submission</div>
+        <button class="icon-btn modal-close" id="submit-confirm-cancel" aria-label="Close dialog"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="modal-body">
+        <p id="submit-confirm-message" class="confirm-message"></p>
+        <p id="submit-confirm-summary" class="form-hint"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="submit-confirm-cancel-2" data-modal-close="submit-confirm-modal"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg> Cancel</button>
+        <button class="btn btn-primary" id="submit-confirm-yes"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Confirm &amp; Publish</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Application logic (ES modules) -->
+  <script>window.ICT_DEMO=true;</script>
+<script src="./demo.js"></script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
